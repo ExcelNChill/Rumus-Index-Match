@@ -42,7 +42,6 @@
         .c.inp:hover { background: #fff5c2; }
         .c.inp:focus { outline: 2px solid #217346; outline-offset: -2px; z-index: 2; position: relative; background: #fff; box-shadow: 0 0 5px rgba(33,115,70,0.3); }
         
-        /* Modifikasi Edit Mode: Dibuat seperti Excel asli dengan kotak melayang menimpa sel lain */
         .c.editing { 
             position: relative;
             overflow: visible !important; 
@@ -88,7 +87,7 @@
         .sbar span { display: flex; align-items: center; gap: 5px; }
         
         /* --- KONTROL BOX (TABS) --- */
-        .ctrl { padding: 20px; display: flex; flex-direction: column; background: #fff; border-radius: 8px; border: 1px solid #e9ecef; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); width: 100%; }
+        .ctrl { padding: 20px; display: flex; flex-direction: column; background: #fff; border-radius: 8px; border: 1px solid #e9ecef; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); width: 100%; }
         .formula-tabs { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
         .tab-btn { padding: 10px 16px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: #555; transition: all 0.2s; }
         .tab-btn:hover:not(:disabled) { border-color: #bbb; background: #f9f9f9; }
@@ -110,16 +109,20 @@
         .ctrl-info { font-size: 13px; color: #666; margin-left: auto; display: flex; align-items: center; gap: 6px; font-style: italic; }
 
         /* --- EXPLANATION BOXES --- */
-        .short-info-box { background: #f4f9f5; border-left: 4px solid #217346; border-radius: 6px; padding: 16px 20px; margin-bottom: 25px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); font-size: 14.5px; color: #333; line-height: 1.6; }
+        .short-info-box { background: #f4f9f5; border-left: 4px solid #217346; border-radius: 6px; padding: 16px 20px; margin-bottom: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); font-size: 14.5px; color: #333; line-height: 1.6; }
         .short-info-box .formula-text { font-family: 'Consolas', 'Courier New', monospace; color: #0000ff; font-weight: bold; display: block; margin-top: 6px; font-size: 14px;}
 
-        .explanation-box { background: #f8f9fa; border-left: 4px solid #217346; border-radius: 6px; padding: 25px; margin-top: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .explanation-box { background: #f8f9fa; border-left: 4px solid #217346; border-radius: 6px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
         .explanation-box h3 { color: #217346; margin-bottom: 20px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
         .explanation-box h4 { color: #333; margin-top: 15px; margin-bottom: 8px; font-size: 15px; }
         .explanation-box p, .explanation-box ul { color: #555; font-size: 14.5px; line-height: 1.6; margin-bottom: 12px; }
         .explanation-box ul { padding-left: 22px; }
         .explanation-box li { margin-bottom: 6px; }
         .code-snippet { font-family: 'Consolas', 'Courier New', monospace; background: #e8f4e8; color: #155724; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 13.5px; }
+        
+        .kegunaan-content p { color: #555; font-size: 14.5px; line-height: 1.6; margin-bottom: 8px; }
+        .kegunaan-content ul { padding-left: 22px; margin-bottom: 12px; color: #555; font-size: 14.5px; line-height: 1.6; }
+        .kegunaan-content li { margin-bottom: 6px; }
 
         /* --- DIVIDER --- */
         .divider { margin: 10px 0 25px 0; display: flex; align-items: center; gap: 12px; }
@@ -150,8 +153,21 @@
         <p>Pelajari fungsi MATCH (Asisten) dan INDEX (Bos) secara terpisah, lalu gabungkan untuk pencarian data tanpa batas arah.</p>
     </div>
 
+    <!-- TABS PILIHAN RUMUS -->
+    <div class="ctrl" style="margin-bottom: 15px;">
+        <div class="formula-tabs">
+            <button class="tab-btn active" onclick="setFormulaType('MATCH', this)">1. Fungsi MATCH</button>
+            <button class="tab-btn" onclick="setFormulaType('INDEX', this)">2. Fungsi INDEX</button>
+            <button class="tab-btn" onclick="setFormulaType('INDEX_MATCH_1', this)">3. Index + Match (Simple)</button>
+            <button class="tab-btn" onclick="setFormulaType('INDEX_MATCH_2', this)">4. Index + Match (Lengkap)</button>
+        </div>
+    </div>
+
+    <!-- PENJELASAN LENGKAP (TETAP DI ATAS) -->
+    <div class="explanation-box" id="info-box"></div>
+
     <!-- ANIMATION CANVAS (WORKBOOK ATAS) -->
-    <div class="xl top-xl">
+    <div class="xl top-xl" style="margin-bottom: 15px;">
         <div class="tbar" style="background:#217346">
             <div class="macs"><div class="mac" style="background:#ff5f56"></div><div class="mac" style="background:#ffbd2e"></div><div class="mac" style="background:#27c93f"></div></div>
             <span class="tbar-t">Simulasi_Excel.xlsx - Excel (Read-Only)</span>
@@ -187,17 +203,8 @@
         </div>
     </div>
 
-    <!-- CONTROLS BOX -->
-    <div class="ctrl">
-        <div class="formula-tabs">
-            <button class="tab-btn active" onclick="setFormulaType('MATCH', this)">1. Fungsi MATCH</button>
-            <button class="tab-btn" onclick="setFormulaType('INDEX', this)">2. Fungsi INDEX</button>
-            <button class="tab-btn" onclick="setFormulaType('INDEX_MATCH_1', this)">3. Index + Match (Simple)</button>
-            <button class="tab-btn" onclick="setFormulaType('INDEX_MATCH_2', this)">4. Index + Match (Lengkap)</button>
-        </div>
-        
-        <div class="ctrl-divider"></div>
-        
+    <!-- TOMBOL ACTION DI BAWAH CANVAS -->
+    <div class="ctrl" style="margin-bottom: 15px;">
         <div class="ctrl-actions">
             <button class="btnr" id="runBtn" onclick="runAnimation()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
@@ -214,8 +221,8 @@
         </div>
     </div>
 
-    <!-- SHORT EXPLANATION BOX -->
-    <div class="short-info-box" id="short-info-box"></div>
+    <!-- PENJELASAN SINGKAT (SYNTAX INTI) DI BAWAH TOMBOL ACTION -->
+    <div class="short-info-box" id="short-info-box" style="margin-bottom: 25px;"></div>
 
     <!-- DIVIDER AREA INPUT -->
     <div class="divider">
@@ -245,9 +252,6 @@
         </div>
     </div>
 
-    <!-- EXPLANATION BOX (DETAIL) -->
-    <div class="explanation-box" id="info-box"></div>
-
 </div>
 
 <script>
@@ -264,7 +268,7 @@
             title: 'Fungsi MATCH (Sang Asisten)',
             shortHtml: '<strong>MATCH:</strong> Bertugas mencari posisi urutan data (menghasilkan angka urutan).<span class="formula-text">=MATCH(lookup_value, lookup_array, [match_type])</span>',
             syntax: '=MATCH(Nilai_yg_dicari, Area_Pencarian, 0)',
-            kegunaan: 'Memberitahu Anda di baris/kolom ke-berapa sebuah data berada. Ibarat asisten, ia mencari dan melapor, "Bos, data itu ada di urutan ke-2!"',
+            kegunaan: '<p><strong>Dalam Pekerjaan:</strong> Biasanya digunakan untuk mencari letak baris dari ID Karyawan, Kode Barang, atau Nomor Invoice dalam database ribuan baris. Sangat berguna untuk proses pencocokan (rekonsiliasi) dan verifikasi data.</p><p style="margin-top:10px;"><strong>⚠️ Hal yang perlu diperhatikan:</strong></p><ul><li>Pastikan Anda selalu mengetik angka <strong>0</strong> di argumen terakhir rumus (untuk Exact Match) agar hasil pencarian sama persis. Jika dikosongkan, datanya bisa meleset.</li><li>Jika di dalam database ada data duplikat (ganda), MATCH hanya akan memberitahukan letak posisi data <strong>pertama</strong> yang ditemukannya dari arah atas.</li></ul>',
             contoh: '=MATCH(F1, A2:A4, 0)',
             caraKerja: [
                 'Excel akan melihat teks pencarian di sel <strong>F1</strong> (misal: "Wortel").',
@@ -312,7 +316,7 @@
             title: 'Fungsi INDEX (Sang Bos)',
             shortHtml: '<strong>INDEX:</strong> Mengambil isi dari sebuah sel berdasarkan nomor urut (menghasilkan nilai/teks).<span class="formula-text">=INDEX(array, row_num, [column_num])</span>',
             syntax: '=INDEX(Area_Hasil, Nomor_Urut)',
-            kegunaan: 'Ibarat Bos eksekutor. Jika Anda menyuruh INDEX "Ambilkan data dari rak ke-2", ia akan langsung mengambil nilai di baris/kolom nomor 2 pada area referensi tersebut.',
+            kegunaan: '<p><strong>Dalam Pekerjaan:</strong> Digunakan untuk menarik isi sel ketika Anda sudah tahu urutannya. Biasanya dikombinasikan dengan rumus RANK untuk otomatis mengambil Nama Sales Peringkat 1, 2, dan 3 dari tabel penjualan tanpa harus mem-filter datanya manual.</p><p style="margin-top:10px;"><strong>⚠️ Hal yang perlu diperhatikan:</strong></p><ul><li>Angka urutan baris/kolom <strong>tidak boleh melebihi</strong> panjang area referensi (Array) yang diblok. Misalnya area datanya 5 baris, tapi Anda meminta letak baris ke-6, maka Excel akan menghasilkan error <code>#REF!</code>.</li><li>Gunakan Absolute Reference (F4) seperti <code>$C$2:$C$100</code> untuk area hasilnya jika rumus akan di-copy ke baris bawah.</li></ul>',
             contoh: '=INDEX(C2:C4, F1)',
             caraKerja: [
                 'Excel fokus pada area hasil <strong>C2:C4</strong> (Stok).',
@@ -355,7 +359,7 @@
             title: 'INDEX + MATCH (1 Kriteria)',
             shortHtml: '<strong>Gabungan Kuat:</strong> MATCH mencari urutan posisinya, angka posisi itu langsung dimasukkan ke dalam INDEX untuk menarik nilainya.<span class="formula-text">=INDEX(return_array, MATCH(lookup_value, lookup_array, 0))</span>',
             syntax: '=INDEX(Area_Hasil, MATCH(Nilai_Dicari, Area_Pencarian, 0))',
-            kegunaan: 'Pengganti VLOOKUP yang jauh lebih kuat. Bisa mengambil nilai yang ada di SEBELAH KIRI dari kolom pencarian, yang tidak mungkin dilakukan oleh VLOOKUP standar.',
+            kegunaan: '<p><strong>Dalam Pekerjaan:</strong> Ini adalah senjata ampuh <strong>pengganti VLOOKUP</strong>. Sering dipakai Staff HRD untuk tarik nominal gaji berdasarkan NIK, atau Admin gudang menarik harga barang. Keunggulan utamanya: <strong>bisa menoleh ke kiri!</strong> (VLOOKUP hanya bisa baca data ke kanan). Jadi susunan struktur tabel master Anda bebas berantakan.</p><p style="margin-top:10px;"><strong>⚠️ Hal yang perlu diperhatikan:</strong></p><ul><li>Panjang atau rentang baris pada area hasil INDEX dan area cari MATCH <strong>harus sama persis ukurannya</strong>. (Contoh: jika INDEX memblok <code>C2:C100</code>, maka MATCH harus memblok <code>A2:A100</code>). Jika berbeda, data yang ditarik akan bergeser dan salah.</li><li>Wajib di-kunci dengan F4 (<code>$</code>) pada bagian area pencarian dan hasilnya, karena biasanya rumus ini ditarik/di-copy ke ribuan baris di bawahnya.</li></ul>',
             contoh: '=INDEX(C2:C4, MATCH(F1, A2:A4, 0))',
             caraKerja: [
                 'Pertama, asisten <strong>MATCH(F1, A2:A4, 0)</strong> akan berjalan mencari "Wortel" di kolom A. Ia menemukan urutannya adalah "2".',
@@ -402,7 +406,7 @@
             title: 'INDEX + MATCH (2 Kriteria - 2D Array)',
             shortHtml: '<strong>Pencarian 2 Dimensi (Matriks):</strong> Menggunakan dua MATCH sekaligus, satu untuk menemukan baris vertikal, satu untuk menemukan kolom horizontal.<span class="formula-text">=INDEX(data_tabel, MATCH(nilai_baris, kolom_acuan, 0), MATCH(nilai_kolom, baris_acuan, 0))</span>',
             syntax: '=INDEX(data_tabel, MATCH(nilai_baris, kolom_acuan, 0), MATCH(nilai_kolom, baris_acuan, 0))',
-            kegunaan: 'Sangat berguna jika tabel Anda berbentuk matriks bersilang Vertikal & Horizontal (misal: Kota ke bawah, Bulan ke samping).',
+            kegunaan: '<p><strong>Dalam Pekerjaan:</strong> Teknik ini sangat mutlak dipakai untuk membaca laporan berupa <strong>Tabel Matriks (Bersilang vertikal & horizontal)</strong>. Contoh nyata: Mencari Tarif Ongkos Kirim (Baris: Kota Asal, Kolom: Kota Tujuan), atau mencari Persentase Bonus Pegawai (Baris: Level Jabatan, Kolom: Masa Kerja).</p><p style="margin-top:10px;"><strong>⚠️ Hal yang perlu diperhatikan:</strong></p><ul><li>Urutannya dilarang terbalik: MATCH yang pertama <strong>harus mencari posisi Baris (vertikal)</strong>, lalu MATCH yang kedua <strong>harus mencari posisi Kolom (horizontal)</strong>.</li><li>Area Tabel Matriks (<em>data_tabel</em>) pada INDEX <strong>hanya boleh disorot/blok pada bagian isi datanya saja</strong>. Jangan ikut sertakan Header Kolom atau Label Barisnya agar titik pertemuannya tidak bergeser.</li></ul>',
             contoh: '=INDEX(B2:D4, MATCH(G1, A2:A4, 0), MATCH(G2, B1:D1, 0))',
             caraKerja: [
                 '<strong>MATCH Baris</strong> mencari "Bali" di <strong>A2:A4</strong> (ketemu di posisi 2).',
@@ -580,6 +584,7 @@
         let caraKerjaList = '';
         info.caraKerja.forEach(step => { caraKerjaList += `<li>${step}</li>`; });
 
+        // Disesuaikan untuk menampung format HTML baru dari kegunaan
         document.getElementById('info-box').innerHTML = `
             <h3>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
@@ -588,7 +593,7 @@
             <h4>1. Syntax dari Rumus</h4>
             <p>Bentuk penulisan standarnya adalah: <span class="code-snippet">${info.syntax}</span></p>
             <h4>2. Rumus ini digunakan untuk apa?</h4>
-            <p>${info.kegunaan}</p>
+            <div class="kegunaan-content">${info.kegunaan}</div>
             <h4>3. Gimana cara kerja dan cara pakainya?</h4>
             <p>Pada animasi di atas, kita menyimulasikan penggunaan rumus: <span class="code-snippet">${info.contoh}</span></p>
             <ul>${caraKerjaList}</ul>
@@ -598,7 +603,6 @@
     // --- ANIMATION HELPERS ---
     const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-    // DIPERBARUI: Sekarang cPos memperhitungkan ScrollOffset sehingga Anti-Meleset!
     function cPos(id){
         const el = document.getElementById(id);
         const wr = document.getElementById('t-gw');
@@ -638,43 +642,34 @@
         await sleep(150);
     }
 
-    // FUNGSI BARU: Nyeret Range sekaligus Menulis Teks Secara Bersamaan (Parallel)
     async function dragAndType(startId, endId, textToType) {
-        // 1. Mouse menuju ke sel awal
         await moveMou(startId, 0.5, 0.5);
         const m = document.getElementById('mou');
         const ants = document.getElementById('ants');
         
-        // 2. Mouse di-klik (ditahan)
         m.classList.add('clicking'); 
         await sleep(150);
         
-        // 3. Reset kotak semut agar seketika muncul di sel awal (tanpa efek terbang)
         ants.style.transition = 'none';
         showAntsRange(startId, startId); 
         ants.getBoundingClientRect(); 
         ants.style.transition = '';
         
-        // 4. Siapkan animasi yang akan dijalankan bersamaan
         const promises = [];
         
-        // Jika range lebih dari 1 sel, tambahkan animasi menyeret mouse & melebarkan kotak
         if (startId !== endId) {
             promises.push(moveMou(endId, 0.8, 0.8)); 
             showAntsRange(startId, endId); 
         }
         
-        // Tambahkan animasi mengetik ke dalam formula bar
         if (textToType) {
             promises.push(typeTextInBar(textToType));
         }
 
-        // 5. Eksekusi KEDUANYA secara bersamaan, dan tunggu sampai semua selesai
         if (promises.length > 0) {
             await Promise.all(promises); 
         }
         
-        // 6. Lepas klik mouse
         m.classList.remove('clicking'); 
         await sleep(150);
     }
@@ -727,13 +722,11 @@
             currentRaw += text[i];
             targetCell.dataset.raw = currentRaw;
             
-            // Format teks warna-warni layaknya Excel
             let displayHTML = currentRaw
                 .replace(/(=?(?:INDEX|MATCH)\()/gi, '<strong class=>$1</strong>')
                 .replace(/(".*?")/g, '<span class="s-text">$1</span>') 
                 + '<span class="bcur"></span>';
                 
-            // DIPERBARUI: Teks dibungkus "div.edit-box" yang melayang keluar menimpa sel lain
             targetCell.innerHTML = `<div class="edit-box">${displayHTML}</div>`;
             fbar.innerHTML = displayHTML;
             await sleep(delayPerChar);
@@ -779,10 +772,8 @@
             
             if(!isAnimating) throw new Error("Aborted");
 
-            // SIMULASI ENTER: Garis putus-putus bekas blok langsung hilang saat selesai ngetik
             hideAnts(); 
 
-            // Move mouse away & Calc
             sbarL.textContent = 'Menghitung Hasil...';
             await moveMou(`t-A6`, 0, 0); 
             document.getElementById('mou').style.opacity = '0';
