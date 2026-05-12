@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial Excel Animasi Interaktif: INDEX & MATCH</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Calibri, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 1250px; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        
+        .header { margin-bottom: 25px; border-bottom: 2px solid #217346; padding-bottom: 15px; }
+        .header h1 { color: #217346; font-size: 24px; margin-bottom: 8px; }
+        .header p { color: #555; font-size: 15px; line-height: 1.5; }
+
+        .xl { border: 1px solid #b0b0b0; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .xl.top-xl { margin-bottom: 20px; }
+        .tbar { padding: 8px 14px; display: flex; align-items: center; gap: 10px; }
+        .macs { display: flex; gap: 6px; }
+        .mac { width: 12px; height: 12px; border-radius: 50%; }
+        .tbar-t { color: #fff; font-size: 13px; font-weight: 500; letter-spacing: 0.5px; }
+        .ribbon { background: #f3f9f5; border-bottom: 1px solid #c8dfc8; padding: 5px 10px; display: flex; gap: 15px; }
+        .rb { font-size: 12px; color: #1a5c33; padding: 4px 8px; border-radius: 3px; cursor: default; transition: background 0.2s; }
+        .rb:hover { background: #e2f0e2; }
+        .fbar { display: flex; align-items: center; border-bottom: 1px solid #d0d0d0; background: #fff; height: 30px; }
+        .nb { width: 80px; min-width: 80px; padding: 0 8px; font-family: 'Consolas', 'Courier New', monospace; font-size: 13px; color: #333; border-right: 1px solid #d0d0d0; height: 100%; display: flex; align-items: center; font-weight: bold; background: #f9f9f9; justify-content: center; }
+        .ffx { padding: 0 12px; color: #217346; font-size: 14px; border-right: 1px solid #d0d0d0; height: 100%; display: flex; align-items: center; font-style: italic; font-weight: 700; background: #f9f9f9; }
+        .ft { flex: 1; padding: 0 12px; font-family: 'Consolas', 'Courier New', monospace; font-size: 14px; color: #111; display: flex; align-items: center; overflow: hidden; }
+        
+        .gw { position: relative; overflow: auto; background: #e6e6e6; }
+        table { border-collapse: collapse; width: 100%; table-layout: fixed; background: #fff; }
+        .cn { width: 35px; height: 24px; background: #e0e0e0; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #c8c8c8; }
+        .ch { background: #f0f0f0; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #c8c8c8; text-align: center; font-size: 13px; color: #444; height: 24px; font-weight: normal; padding: 0; transition: all 0.2s; }
+        .ch.hl { background: #d0e8d0; color: #1a4d2e; font-weight: bold; border-bottom: 2px solid #217346; }
+        .rn { background: #f0f0f0; border-right: 1px solid #c8c8c8; border-bottom: 1px solid #dfdfdf; font-size: 13px; color: #444; text-align: center; width: 35px; padding: 0; transition: all 0.2s; }
+        .rn.hl { background: #d0e8d0; color: #1a4d2e; font-weight: bold; border-right: 2px solid #217346; }
+        .c { height: 28px; border-right: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0; font-size: 14px; padding: 0 8px; vertical-align: middle; color: #222; background: #fff; outline: none; cursor: cell; white-space: nowrap; overflow: hidden; }
+        .c.r { font-family: 'Consolas', monospace; text-align: center; }
+        .c.hdr { background: #e8f4e8; font-weight: bold; color: #1a4d2e; text-align: center; border-bottom: 2px solid #b0d0b0; }
+        .c.lbl { color: #333; font-weight: 500; }
+        .c.inp { background: #fffbe6; cursor: text; transition: background 0.2s; }
+        .c.inp:hover { background: #fff5c2; }
+        .c.inp:focus { outline: 2px solid #217346; outline-offset: -2px; z-index: 2; position: relative; background: #fff; box-shadow: 0 0 5px rgba(33,115,70,0.3); }
+        
+        /* Modifikasi Edit Mode: Dibuat seperti Excel asli dengan kotak melayang menimpa sel lain */
+        .c.editing { 
+            position: relative;
+            overflow: visible !important; 
+            z-index: 50; 
+        }
+        .edit-box {
+            position: absolute;
+            top: -1px; left: -1px;
+            min-width: calc(100% + 2px);
+            height: calc(100% + 2px);
+            background: #fff;
+            padding: 0 6px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14.5px;
+            color: #000;
+            z-index: 51;
+            border: 1.5px solid #217346;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .bcur {
+            display: inline-block;
+            width: 1px;
+            height: 16px;
+            background: #000;
+            animation: blink 1s step-end infinite;
+            margin-left: 2px;
+        }
+        
+        .xlcur { position: absolute; border: 2.5px solid #217346; pointer-events: none; z-index: 15; opacity: 0; transition: top .45s ease-in-out, left .45s ease-in-out, width .45s ease-in-out, height .45s ease-in-out, opacity .2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); background: rgba(33, 115, 70, 0.08); }
+        .xlcur::after { content: ''; position: absolute; bottom: -5px; right: -5px; width: 8px; height: 8px; background: #217346; border: 1.5px solid #fff; cursor: crosshair; }
+        
+        .formula-sel { position: absolute; background-color: rgba(33, 115, 70, 0.1); background-image: url("data:image/svg+xml,%3Csvg width='100%25' height='100%25' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='%23217346' stroke-width='4' stroke-dasharray='8, 6' stroke-dashoffset='0'%3E%3Canimate attributeName='stroke-dashoffset' values='14;0' dur='0.6s' repeatCount='indefinite'/%3E%3C/rect%3E%3C/svg%3E"); pointer-events: none; z-index: 14; opacity: 0; box-sizing: border-box; transition: top .45s ease-in-out, left .45s ease-in-out, width .45s ease-in-out, height .45s ease-in-out, opacity .2s; }
+
+        .mou { position: absolute; pointer-events: none; z-index: 20; opacity: 0; transition: top .45s ease-in-out, left .45s ease-in-out, opacity .2s, transform .15s; filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.3)); transform-origin: top left; }
+        .mou.clicking { transform: scale(0.75); filter: drop-shadow(0px 1px 1px rgba(0,0,0,0.6)); }
+        
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        
+        .sbar { background: #217346; color: #fff; font-size: 12px; padding: 4px 16px; display: flex; gap: 25px; justify-content: space-between; min-height: 24px; transition: background 0.3s; }
+        .sbar span { display: flex; align-items: center; gap: 5px; }
+        
+        /* --- KONTROL BOX (TABS) --- */
+        .ctrl { padding: 20px; display: flex; flex-direction: column; background: #fff; border-radius: 8px; border: 1px solid #e9ecef; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); width: 100%; }
+        .formula-tabs { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
+        .tab-btn { padding: 10px 16px; border: 1px solid #ccc; background: #fff; border-radius: 6px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: #555; transition: all 0.2s; }
+        .tab-btn:hover:not(:disabled) { border-color: #bbb; background: #f9f9f9; }
+        .tab-btn.active { background: #217346; color: white; border-color: #217346; box-shadow: 0 2px 4px rgba(33,115,70,0.3); }
+        .tab-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .ctrl-divider { width: 100%; height: 1px; background: #e9ecef; margin: 18px 0; }
+        .ctrl-actions { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; width: 100%; }
+        
+        .btnr { padding: 10px 20px; background: #217346; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.2s; box-shadow: 0 2px 4px rgba(33,115,70,0.3); display: flex; align-items: center; gap: 8px; }
+        .btnr:hover:not(:disabled) { background: #1a5c33; transform: translateY(-1px); box-shadow: 0 4px 6px rgba(33,115,70,0.4); }
+        .btnr:active:not(:disabled) { transform: translateY(0); box-shadow: 0 1px 2px rgba(33,115,70,0.3); }
+        .btnr:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+        
+        .btng { padding: 10px 16px; background: #fff; color: #555; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 6px; outline: none; }
+        .btng:hover:not(:disabled) { background: #f0f0f0; border-color: #bbb; color: #333; }
+        .btng:disabled { opacity: 0.6; cursor: not-allowed; }
+        
+        .ctrl-info { font-size: 13px; color: #666; margin-left: auto; display: flex; align-items: center; gap: 6px; font-style: italic; }
+
+        /* --- EXPLANATION BOXES --- */
+        .short-info-box { background: #f4f9f5; border-left: 4px solid #217346; border-radius: 6px; padding: 16px 20px; margin-bottom: 25px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); font-size: 14.5px; color: #333; line-height: 1.6; }
+        .short-info-box .formula-text { font-family: 'Consolas', 'Courier New', monospace; color: #0000ff; font-weight: bold; display: block; margin-top: 6px; font-size: 14px;}
+
+        .explanation-box { background: #f8f9fa; border-left: 4px solid #217346; border-radius: 6px; padding: 25px; margin-top: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .explanation-box h3 { color: #217346; margin-bottom: 20px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+        .explanation-box h4 { color: #333; margin-top: 15px; margin-bottom: 8px; font-size: 15px; }
+        .explanation-box p, .explanation-box ul { color: #555; font-size: 14.5px; line-height: 1.6; margin-bottom: 12px; }
+        .explanation-box ul { padding-left: 22px; }
+        .explanation-box li { margin-bottom: 6px; }
+        .code-snippet { font-family: 'Consolas', 'Courier New', monospace; background: #e8f4e8; color: #155724; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 13.5px; }
+
+        /* --- DIVIDER --- */
+        .divider { margin: 10px 0 25px 0; display: flex; align-items: center; gap: 12px; }
+        .divider-line { flex: 1; height: 1px; background: linear-gradient(to right, transparent, #ccc, transparent); }
+        .divider-txt { font-size: 14px; color: #555; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 8px; background: #f5f5f5; padding: 0 10px; border-radius: 12px; }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #217346; display: inline-block; animation: pulse 2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); box-shadow: 0 0 8px rgba(33,115,70,0.6); } }
+        
+        .flash-green { animation: flashCell 1s ease-out; font-weight: bold; color: #1a5c33; background: #e2f0e2; }
+        @keyframes flashCell { 0% { background-color: #a8e6cf; } 100% { background-color: #e2f0e2; } }
+
+        .f-text { color: #0000ff; }
+        .s-text { color: #a31515; }
+
+        @media (max-width: 768px) {
+            .container { padding: 15px; }
+            .ctrl-actions { flex-direction: column; align-items: stretch; }
+            .ctrl-info { margin-left: 0; justify-content: center; margin-top: 10px; }
+            .sbar { flex-wrap: wrap; justify-content: center; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Simulasi Membedah INDEX & MATCH</h1>
+        <p>Pelajari fungsi MATCH (Asisten) dan INDEX (Bos) secara terpisah, lalu gabungkan untuk pencarian data tanpa batas arah.</p>
+    </div>
+
+    <!-- ANIMATION CANVAS (WORKBOOK ATAS) -->
+    <div class="xl top-xl">
+        <div class="tbar" style="background:#217346">
+            <div class="macs"><div class="mac" style="background:#ff5f56"></div><div class="mac" style="background:#ffbd2e"></div><div class="mac" style="background:#27c93f"></div></div>
+            <span class="tbar-t">Simulasi_Excel.xlsx - Excel (Read-Only)</span>
+        </div>
+        <div class="ribbon">
+            <span class="rb" style="background:#e2f0e2; font-weight:bold;">Beranda</span>
+            <span class="rb">Sisipkan</span>
+            <span class="rb">Tata Letak</span>
+            <span class="rb">Rumus</span>
+            <span class="rb">Data</span>
+        </div>
+        <div class="fbar">
+            <div class="nb" id="t-nb"></div>
+            <div class="ffx"><i>fx</i></div>
+            <div class="ft" id="t-ft"></div>
+        </div>
+        <div class="gw" id="t-gw">
+            <table id="t-table">
+                <!-- Tabel digenerate oleh JavaScript -->
+            </table>
+            <!-- Animation Overlays -->
+            <div class="xlcur" id="cur"></div>
+            <div id="ants" class="formula-sel"></div>
+            <div class="mou" id="mou">
+                <svg width="18" height="22" viewBox="0 0 16 20">
+                    <path d="M1,1 L1,16 L5,12 L7.5,18 L9.8,17 L7.2,11 L12,11 Z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+        <div class="sbar" id="sbar">
+            <span id="sbar-left">Siap</span>
+            <span id="sbar-right"></span>
+        </div>
+    </div>
+
+    <!-- CONTROLS BOX -->
+    <div class="ctrl">
+        <div class="formula-tabs">
+            <button class="tab-btn active" onclick="setFormulaType('MATCH', this)">1. Fungsi MATCH</button>
+            <button class="tab-btn" onclick="setFormulaType('INDEX', this)">2. Fungsi INDEX</button>
+            <button class="tab-btn" onclick="setFormulaType('INDEX_MATCH_1', this)">3. Index + Match (Simple)</button>
+            <button class="tab-btn" onclick="setFormulaType('INDEX_MATCH_2', this)">4. Index + Match (Lengkap)</button>
+        </div>
+        
+        <div class="ctrl-divider"></div>
+        
+        <div class="ctrl-actions">
+            <button class="btnr" id="runBtn" onclick="runAnimation()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Jalankan Animasi
+            </button>
+            <button class="btng" id="resetBtn" onclick="resetSimulation()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                Reset
+            </button>
+            <div class="ctrl-info">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#217346" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                Disarankan klik urut dari Kiri ke Kanan
+            </div>
+        </div>
+    </div>
+
+    <!-- SHORT EXPLANATION BOX -->
+    <div class="short-info-box" id="short-info-box"></div>
+
+    <!-- DIVIDER AREA INPUT -->
+    <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-txt"><span class="sync-dot"></span> Area Input Data</span>
+        <div class="divider-line"></div>
+    </div>
+
+    <!-- INPUT WORKBOOK (WORKBOOK BAWAH) -->
+    <div class="xl" style="margin-bottom: 0;">
+        <div class="tbar" style="background:#005a9e">
+            <div class="macs"><div class="mac" style="background:#ff5f56"></div><div class="mac" style="background:#ffbd2e"></div><div class="mac" style="background:#27c93f"></div></div>
+            <span class="tbar-t">DataInput.xlsx - Mode Edit</span>
+        </div>
+        <div class="fbar">
+            <div class="nb" id="b-nb"></div>
+            <div class="ffx"><i>fx</i></div>
+            <div class="ft" id="b-ft"></div>
+        </div>
+        <div class="gw">
+            <table id="b-table">
+                <!-- Tabel digenerate oleh JavaScript -->
+            </table>
+        </div>
+        <div class="sbar" style="background:#005a9e;">
+            <span>Mode Edit Aktif - Data sinkron ke atas otomatis</span>
+        </div>
+    </div>
+
+    <!-- EXPLANATION BOX (DETAIL) -->
+    <div class="explanation-box" id="info-box"></div>
+
+</div>
+
+<script>
+    // Grid Setup dikembalikan ke ukuran normal (tapi ditambah kolom kosongan (H, I) agar rumus punya tempat memanjang)
+    const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+    const ROWS = [1, 2, 3, 4, 5, 6];
+    
+    let currentFormulaType = 'MATCH';
+    let isAnimating = false;
+
+    // --- DEFINISI SCENARIO & FORMULA ---
+    const SCENARIOS = {
+        'MATCH': {
+            title: 'Fungsi MATCH (Sang Asisten)',
+            shortHtml: '<strong>MATCH:</strong> Bertugas mencari posisi urutan data (menghasilkan angka urutan).<span class="formula-text">=MATCH(lookup_value, lookup_array, [match_type])</span>',
+            syntax: '=MATCH(Nilai_yg_dicari, Area_Pencarian, 0)',
+            kegunaan: 'Memberitahu Anda di baris/kolom ke-berapa sebuah data berada. Ibarat asisten, ia mencari dan melapor, "Bos, data itu ada di urutan ke-2!"',
+            contoh: '=MATCH(F1, A2:A4, 0)',
+            caraKerja: [
+                'Excel akan melihat teks pencarian di sel <strong>F1</strong> (misal: "Wortel").',
+                'Kemudian menyusuri area <strong>A2:A4</strong> dari atas ke bawah secara berurutan.',
+                'Begitu menemukan "Wortel", ia berhenti dan menghitung urutannya. "Apel" adalah urutan 1, "Wortel" adalah urutan 2.',
+                'Angka <strong>0</strong> di akhir berarti kita mencari data yang sama persis (Exact Match).',
+                'Hasil akhir dari rumus ini adalah berupa angka urutan.'
+            ],
+            resultCell: 'F2',
+            initialData: {
+                'A1': 'Produk', 'B1': 'Kategori', 'C1': 'Stok',
+                'A2': 'Apel', 'B2': 'Buah', 'C2': '100',
+                'A3': 'Wortel', 'B3': 'Sayur', 'C3': '80',
+                'A4': 'Pisang', 'B4': 'Buah', 'C4': '120',
+                'E1': 'Cari Produk:', 'F1': 'Wortel', 
+                'E2': 'Posisi Baris:', 'F2': ''
+            },
+            editableCells: ['A2','A3','A4','B2','B3','B4','C2','C3','C4', 'F1'],
+            headers: ['A1','B1','C1','E1','E2'],
+            eval: (data) => {
+                const lookupVal = data['F1'];
+                let pos = 1;
+                for(let r=2; r<=4; r++) { 
+                    if(data[`A${r}`] === lookupVal) return pos; 
+                    pos++;
+                }
+                return '#N/A';
+            },
+            animSteps: async (data) => {
+                await moveMou('t-F2'); await clickMou(); 
+                await hl('F','2'); await moveCur('t-F2'); await sleep(200);
+                await typeTextInBar("=MATCH(");
+                
+                await hl('F','1');
+                await dragAndType('t-F1', 't-F1', "F1, "); hideAnts();
+                
+                await hlAll();
+                await dragAndType('t-A2', 't-A4', "A2:A4, "); hideAnts();
+                
+                await moveMou('t-A1'); 
+                await typeTextInBar("0)"); await sleep(300); 
+            }
+        },
+        'INDEX': {
+            title: 'Fungsi INDEX (Sang Bos)',
+            shortHtml: '<strong>INDEX:</strong> Mengambil isi dari sebuah sel berdasarkan nomor urut (menghasilkan nilai/teks).<span class="formula-text">=INDEX(array, row_num, [column_num])</span>',
+            syntax: '=INDEX(Area_Hasil, Nomor_Urut)',
+            kegunaan: 'Ibarat Bos eksekutor. Jika Anda menyuruh INDEX "Ambilkan data dari rak ke-2", ia akan langsung mengambil nilai di baris/kolom nomor 2 pada area referensi tersebut.',
+            contoh: '=INDEX(C2:C4, F1)',
+            caraKerja: [
+                'Excel fokus pada area hasil <strong>C2:C4</strong> (Stok).',
+                'Rumus meminta data di baris ke-berapa dengan membaca sel <strong>F1</strong> (berisi angka 2).',
+                'Excel menghitung area C2:C4 dari atas, dan mendapati urutan ke-2 adalah sel C3.',
+                'Data ditarik dari sel tersebut.'
+            ],
+            resultCell: 'F2',
+            initialData: {
+                'A1': 'Produk', 'B1': 'Kategori', 'C1': 'Stok',
+                'A2': 'Apel', 'B2': 'Buah', 'C2': '100',
+                'A3': 'Wortel', 'B3': 'Sayur', 'C3': '80',
+                'A4': 'Pisang', 'B4': 'Buah', 'C4': '120',
+                'E1': 'Baris Ke:', 'F1': '2', 
+                'E2': 'Hasil Stok:', 'F2': ''
+            },
+            editableCells: ['A2','A3','A4','B2','B3','B4','C2','C3','C4', 'F1'],
+            headers: ['A1','B1','C1','E1','E2'],
+            eval: (data) => {
+                const row = parseInt(data['F1']);
+                if(!isNaN(row) && row >= 1 && row <= 3) {
+                    return data[`C${row + 1}`]; // offset karena C2 adalah indeks 1
+                }
+                return '#REF!';
+            },
+            animSteps: async (data) => {
+                await moveMou('t-F2'); await clickMou();
+                await hl('F','2'); await moveCur('t-F2'); await sleep(200);
+                await typeTextInBar("=INDEX(");
+                
+                await hlAll();
+                await dragAndType('t-C2', 't-C4', "C2:C4, "); hideAnts();
+                
+                await hl('F','1');
+                await dragAndType('t-F1', 't-F1', "F1)"); hideAnts();
+                await sleep(300); 
+            }
+        },
+        'INDEX_MATCH_1': {
+            title: 'INDEX + MATCH (1 Kriteria)',
+            shortHtml: '<strong>Gabungan Kuat:</strong> MATCH mencari urutan posisinya, angka posisi itu langsung dimasukkan ke dalam INDEX untuk menarik nilainya.<span class="formula-text">=INDEX(return_array, MATCH(lookup_value, lookup_array, 0))</span>',
+            syntax: '=INDEX(Area_Hasil, MATCH(Nilai_Dicari, Area_Pencarian, 0))',
+            kegunaan: 'Pengganti VLOOKUP yang jauh lebih kuat. Bisa mengambil nilai yang ada di SEBELAH KIRI dari kolom pencarian, yang tidak mungkin dilakukan oleh VLOOKUP standar.',
+            contoh: '=INDEX(C2:C4, MATCH(F1, A2:A4, 0))',
+            caraKerja: [
+                'Pertama, asisten <strong>MATCH(F1, A2:A4, 0)</strong> akan berjalan mencari "Wortel" di kolom A. Ia menemukan urutannya adalah "2".',
+                'Kedua, laporan angka "2" diberikan ke bos <strong>INDEX</strong>.',
+                'Terakhir, Bos INDEX tinggal mengambil isi dari area <strong>C2:C4</strong> di urutan ke-2 tersebut.',
+                'Keduanya bekerja sangat harmonis dalam 1 sel.'
+            ],
+            resultCell: 'F2',
+            initialData: {
+                'A1': 'Produk', 'B1': 'Kategori', 'C1': 'Stok',
+                'A2': 'Apel', 'B2': 'Buah', 'C2': '100',
+                'A3': 'Wortel', 'B3': 'Sayur', 'C3': '80',
+                'A4': 'Pisang', 'B4': 'Buah', 'C4': '120',
+                'E1': 'Cari Produk:', 'F1': 'Wortel',
+                'E2': 'Hasil Stok:', 'F2': '' 
+            },
+            editableCells: ['A2','A3','A4','B2','B3','B4','C2','C3','C4', 'F1'],
+            headers: ['A1','B1','C1','E1','E2'],
+            eval: (data) => {
+                const lookupVal = data['F1'];
+                for(let r=2; r<=4; r++) { if(data[`A${r}`] === lookupVal) return data[`C${r}`]; }
+                return '#N/A';
+            },
+            animSteps: async (data) => {
+                await moveMou('t-F2'); await clickMou();
+                await hl('F','2'); await moveCur('t-F2'); await sleep(200);
+                await typeTextInBar("=INDEX(");
+                
+                await hlAll();
+                await dragAndType('t-C2', 't-C4', "C2:C4, "); hideAnts();
+                
+                await typeTextInBar("MATCH(");
+                
+                await hl('F','1');
+                await dragAndType('t-F1', 't-F1', "F1, "); hideAnts();
+                
+                await hlAll();
+                await dragAndType('t-A2', 't-A4', "A2:A4, "); hideAnts();
+                
+                await typeTextInBar("0))"); await sleep(300); 
+            }
+        },
+        'INDEX_MATCH_2': {
+            title: 'INDEX + MATCH (2 Kriteria - 2D Array)',
+            shortHtml: '<strong>Pencarian 2 Dimensi (Matriks):</strong> Menggunakan dua MATCH sekaligus, satu untuk menemukan baris vertikal, satu untuk menemukan kolom horizontal.<span class="formula-text">=INDEX(data_tabel, MATCH(nilai_baris, kolom_acuan, 0), MATCH(nilai_kolom, baris_acuan, 0))</span>',
+            syntax: '=INDEX(data_tabel, MATCH(nilai_baris, kolom_acuan, 0), MATCH(nilai_kolom, baris_acuan, 0))',
+            kegunaan: 'Sangat berguna jika tabel Anda berbentuk matriks bersilang Vertikal & Horizontal (misal: Kota ke bawah, Bulan ke samping).',
+            contoh: '=INDEX(B2:D4, MATCH(G1, A2:A4, 0), MATCH(G2, B1:D1, 0))',
+            caraKerja: [
+                '<strong>MATCH Baris</strong> mencari "Bali" di <strong>A2:A4</strong> (ketemu di posisi 2).',
+                '<strong>MATCH Kolom</strong> mencari "Q2" di <strong>B1:D1</strong> (ketemu di posisi 2).',
+                '<strong>INDEX</strong> menerima koordinat (Baris 2, Kolom 2) dari area tabel data <strong>B2:D4</strong>.',
+                'INDEX mempertemukan silang kedua koordinat tersebut untuk menarik datanya (sel C3).'
+            ],
+            resultCell: 'G3',
+            initialData: {
+                'A1': 'Area \\ Qtr', 'B1': 'Q1', 'C1': 'Q2', 'D1': 'Q3',
+                'A2': 'Jawa', 'B2': '100', 'C2': '150', 'D2': '120',
+                'A3': 'Bali', 'B3': '80', 'C3': '90', 'D3': '110',
+                'A4': 'Sumatra', 'B4': '120', 'C4': '130', 'D4': '140',
+                'F1': 'Cari Area:', 'G1': 'Bali',
+                'F2': 'Cari Qtr:', 'G2': 'Q2',
+                'F3': 'Hasil Matriks:', 'G3': '' 
+            },
+            editableCells: ['A2','A3','A4', 'B1','C1','D1', 'B2','C2','D2', 'B3','C3','D3', 'B4','C4','D4', 'G1','G2'],
+            headers: ['A1','B1','C1','D1','F1','F2','F3'],
+            eval: (data) => {
+                const rVal = data['G1'], cVal = data['G2'];
+                let rIdx = -1, cIdx = '';
+                
+                for(let r=2; r<=4; r++) { if(data[`A${r}`] === rVal) rIdx = r; }
+                for(let c of ['B','C','D']) { if(data[`${c}1`] === cVal) cIdx = c; }
+                
+                if(rIdx !== -1 && cIdx !== '') return data[`${cIdx}${rIdx}`];
+                return '#N/A';
+            },
+            animSteps: async (data) => {
+                await moveMou('t-G3'); await clickMou();
+                await hl('G','3'); await moveCur('t-G3'); await sleep(200);
+                await typeTextInBar("=INDEX(");
+                
+                await hlAll();
+                await dragAndType('t-B2', 't-D4', "B2:D4, "); hideAnts();
+                
+                await typeTextInBar("MATCH(");
+                await hl('G','1');
+                await dragAndType('t-G1', 't-G1', "G1, "); hideAnts();
+                await hlAll();
+                await dragAndType('t-A2', 't-A4', "A2:A4, "); hideAnts();
+                await typeTextInBar("0), ");
+                
+                await typeTextInBar("MATCH(");
+                await hl('G','2');
+                await dragAndType('t-G2', 't-G2', "G2, "); hideAnts();
+                await hlAll();
+                await dragAndType('t-B1', 't-D1', "B1:D1, "); hideAnts();
+                await typeTextInBar("0))"); await sleep(300); 
+            }
+        }
+    };
+
+    // --- SETUP & RENDER ---
+    function generateTables() {
+        const createHTML = (prefix) => {
+            let html = '<colgroup><col style="width:35px">';
+            COLUMNS.forEach(c => {
+                if (c === 'E') {
+                    html += '<col style="width:90px">'; // Kolom E diperkecil sedikit
+                } else if (c === 'F') {
+                    html += '<col style="width:100px">'; // Lebar secukupnya untuk label kriteria
+                } else if (c === 'I') {
+                    html += '<col style="width:200px">'; // Kolom I diperlebar untuk ruang rumus melayang
+                } else {
+                    html += '<col style="width:100px">'; // Lebar STANDAR (G tidak diperlebar agar tidak scroll)
+                }
+            });
+            html += '<col style="width:auto"></colgroup><thead><tr><th class="cn"></th>';
+            COLUMNS.forEach(c => html += `<th class="ch" id="${prefix}-ch${c}">${c}</th>`);
+            html += '</tr></thead><tbody>';
+            ROWS.forEach(r => {
+                html += `<tr><td class="rn" id="${prefix}-rn${r}">${r}</td>`;
+                COLUMNS.forEach(c => html += `<td class="c" id="${prefix}-${c}${r}"></td>`);
+                html += '<td class="c" style="background:#f9f9f9"></td></tr>';
+            });
+            html += '</tbody>';
+            return html;
+        };
+        
+        document.getElementById('t-table').innerHTML = createHTML('t');
+        document.getElementById('b-table').innerHTML = createHTML('b');
+    }
+
+    function setFormulaType(type, btnElement) {
+        if (isAnimating) return;
+        currentFormulaType = type;
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
+        
+        updateInfoBox();
+        loadDataToGrid();
+        resetSimulation();
+    }
+
+    function loadDataToGrid() {
+        const sc = SCENARIOS[currentFormulaType];
+        
+        // Bersihkan seluruh cell
+        document.querySelectorAll('.c').forEach(cell => {
+            cell.textContent = '';
+            cell.className = 'c';
+            cell.contentEditable = false;
+        });
+
+        // Set Data
+        for (const [id, val] of Object.entries(sc.initialData)) {
+            const topEl = document.getElementById(`t-${id}`);
+            const btmEl = document.getElementById(`b-${id}`);
+            if(topEl) topEl.textContent = val;
+            if(btmEl) btmEl.textContent = val;
+        }
+
+        // Set Format UI (Headers & Editable)
+        sc.headers.forEach(id => {
+            const topEl = document.getElementById(`t-${id}`);
+            const btmEl = document.getElementById(`b-${id}`);
+            if(topEl) topEl.classList.add('hdr');
+            if(btmEl) btmEl.classList.add('hdr');
+        });
+
+        sc.editableCells.forEach(id => {
+            const bCell = document.getElementById(`b-${id}`);
+            if(bCell) {
+                bCell.classList.add('inp');
+                bCell.contentEditable = true;
+                bCell.style.textAlign = 'center';
+                bCell.style.fontWeight = 'bold';
+            }
+            
+            const tCell = document.getElementById(`t-${id}`);
+            if(tCell) tCell.style.textAlign = 'center';
+        });
+
+        setupInputListeners();
+    }
+
+    function setupInputListeners() {
+        const sc = SCENARIOS[currentFormulaType];
+        
+        sc.editableCells.forEach(id => {
+            const inp = document.getElementById(`b-${id}`);
+            const topCell = document.getElementById(`t-${id}`);
+            
+            if(!inp) return;
+
+            // Re-bind (clone to remove old listeners just in case)
+            const newInp = inp.cloneNode(true);
+            inp.parentNode.replaceChild(newInp, inp);
+            
+            newInp.addEventListener('input', () => {
+                let val = newInp.textContent.trim();
+                topCell.textContent = val;
+                document.getElementById('b-ft').textContent = val;
+            });
+
+            newInp.addEventListener('focus', () => {
+                document.getElementById('b-nb').textContent = id;
+                document.getElementById('b-ft').textContent = newInp.textContent.trim();
+                setTimeout(() => document.execCommand('selectAll', false, null), 10);
+            });
+            
+            newInp.addEventListener('keydown', e => {
+                if(e.key === 'Enter') { e.preventDefault(); newInp.blur(); }
+            });
+        });
+    }
+
+    function updateInfoBox() {
+        const info = SCENARIOS[currentFormulaType];
+        document.getElementById('short-info-box').innerHTML = info.shortHtml;
+
+        let caraKerjaList = '';
+        info.caraKerja.forEach(step => { caraKerjaList += `<li>${step}</li>`; });
+
+        document.getElementById('info-box').innerHTML = `
+            <h3>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                ${info.title}
+            </h3>
+            <h4>1. Syntax dari Rumus</h4>
+            <p>Bentuk penulisan standarnya adalah: <span class="code-snippet">${info.syntax}</span></p>
+            <h4>2. Rumus ini digunakan untuk apa?</h4>
+            <p>${info.kegunaan}</p>
+            <h4>3. Gimana cara kerja dan cara pakainya?</h4>
+            <p>Pada animasi di atas, kita menyimulasikan penggunaan rumus: <span class="code-snippet">${info.contoh}</span></p>
+            <ul>${caraKerjaList}</ul>
+        `;
+    }
+
+    // --- ANIMATION HELPERS ---
+    const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    // DIPERBARUI: Sekarang cPos memperhitungkan ScrollOffset sehingga Anti-Meleset!
+    function cPos(id){
+        const el = document.getElementById(id);
+        const wr = document.getElementById('t-gw');
+        const wrRect = wr.getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        return { 
+            t: er.top - wrRect.top + wr.scrollTop, 
+            l: er.left - wrRect.left + wr.scrollLeft, 
+            w: er.width, 
+            h: er.height 
+        };
+    }
+
+    async function moveCur(id){
+        const r = cPos(id);
+        const c = document.getElementById('cur');
+        c.style.opacity = '1';
+        c.style.top = r.t + 'px'; c.style.left = r.l + 'px';
+        c.style.width = r.w + 'px'; c.style.height = r.h + 'px';
+        await sleep(450);
+    }
+
+    async function moveMou(id, offsetX = 0.5, offsetY = 0.5){
+        const r = cPos(id);
+        const m = document.getElementById('mou');
+        m.style.opacity = '1';
+        m.style.top = (r.t + r.h * offsetY) + 'px';
+        m.style.left = (r.l + r.w * offsetX) + 'px';
+        await sleep(450);
+    }
+    
+    async function clickMou() {
+        const m = document.getElementById('mou');
+        m.classList.add('clicking');
+        await sleep(150);
+        m.classList.remove('clicking');
+        await sleep(150);
+    }
+
+    // FUNGSI BARU: Nyeret Range sekaligus Menulis Teks Secara Bersamaan (Parallel)
+    async function dragAndType(startId, endId, textToType) {
+        // 1. Mouse menuju ke sel awal
+        await moveMou(startId, 0.5, 0.5);
+        const m = document.getElementById('mou');
+        const ants = document.getElementById('ants');
+        
+        // 2. Mouse di-klik (ditahan)
+        m.classList.add('clicking'); 
+        await sleep(150);
+        
+        // 3. Reset kotak semut agar seketika muncul di sel awal (tanpa efek terbang)
+        ants.style.transition = 'none';
+        showAntsRange(startId, startId); 
+        ants.getBoundingClientRect(); 
+        ants.style.transition = '';
+        
+        // 4. Siapkan animasi yang akan dijalankan bersamaan
+        const promises = [];
+        
+        // Jika range lebih dari 1 sel, tambahkan animasi menyeret mouse & melebarkan kotak
+        if (startId !== endId) {
+            promises.push(moveMou(endId, 0.8, 0.8)); 
+            showAntsRange(startId, endId); 
+        }
+        
+        // Tambahkan animasi mengetik ke dalam formula bar
+        if (textToType) {
+            promises.push(typeTextInBar(textToType));
+        }
+
+        // 5. Eksekusi KEDUANYA secara bersamaan, dan tunggu sampai semua selesai
+        if (promises.length > 0) {
+            await Promise.all(promises); 
+        }
+        
+        // 6. Lepas klik mouse
+        m.classList.remove('clicking'); 
+        await sleep(150);
+    }
+
+    function showAntsRange(startId, endId) {
+        const r1 = cPos(startId);
+        const r2 = cPos(endId);
+        const minT = Math.min(r1.t, r2.t);
+        const minL = Math.min(r1.l, r2.l);
+        const maxB = Math.max(r1.t + r1.h, r2.t + r2.h);
+        const maxR = Math.max(r1.l + r1.w, r2.l + r2.w);
+        
+        const ants = document.getElementById('ants');
+        ants.style.left = minL + 'px';
+        ants.style.top = minT + 'px';
+        ants.style.width = (maxR - minL) + 'px';
+        ants.style.height = (maxB - minT) + 'px';
+        ants.style.opacity = '1';
+    }
+
+    function hideAnts() { document.getElementById('ants').style.opacity = '0'; }
+
+    function hlAll(off = true) {
+        if(off) {
+            document.querySelectorAll('.rn.hl, .ch.hl').forEach(el => el.classList.remove('hl'));
+            document.getElementById('t-nb').textContent = '';
+        }
+    }
+
+    function hl(col, row) {
+        hlAll(true);
+        if(col) document.getElementById('t-ch' + col).classList.add('hl');
+        if(row) document.getElementById('t-rn' + row).classList.add('hl');
+        if(col && row) document.getElementById('t-nb').textContent = col + row;
+    }
+
+    async function typeTextInBar(text) {
+        const sc = SCENARIOS[currentFormulaType];
+        const targetCellId = `t-${sc.resultCell}`;
+        const targetCell = document.getElementById(targetCellId);
+        const fbar = document.getElementById('t-ft');
+        
+        targetCell.className = 'c editing';
+        let currentRaw = targetCell.dataset.raw || "";
+        
+        const delayPerChar = 450 / Math.max(text.length, 1);
+
+        for (let i = 0; i < text.length; i++) {
+            if(!isAnimating) break;
+            currentRaw += text[i];
+            targetCell.dataset.raw = currentRaw;
+            
+            // Format teks warna-warni layaknya Excel
+            let displayHTML = currentRaw
+                .replace(/(=?(?:INDEX|MATCH)\()/gi, '<strong class=>$1</strong>')
+                .replace(/(".*?")/g, '<span class="s-text">$1</span>') 
+                + '<span class="bcur"></span>';
+                
+            // DIPERBARUI: Teks dibungkus "div.edit-box" yang melayang keluar menimpa sel lain
+            targetCell.innerHTML = `<div class="edit-box">${displayHTML}</div>`;
+            fbar.innerHTML = displayHTML;
+            await sleep(delayPerChar);
+        }
+    }
+
+    // --- MAIN EXECUTION ---
+    function getCurrentData() {
+        const data = {};
+        const sc = SCENARIOS[currentFormulaType];
+        for (const [id, val] of Object.entries(sc.initialData)) {
+            const el = document.getElementById(`b-${id}`);
+            data[id] = el ? el.textContent.trim() || val : val;
+        }
+        return data;
+    }
+
+    async function runAnimation() {
+        if (isAnimating) return;
+        isAnimating = true;
+        
+        document.getElementById('runBtn').disabled = true;
+        document.getElementById('runBtn').innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Mensimulasikan...';
+        document.getElementById('resetBtn').disabled = true;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.disabled = true);
+        
+        const sbarL = document.getElementById('sbar-left');
+        sbarL.textContent = 'Mengeksekusi Rumus...';
+        document.getElementById('sbar-right').textContent = "";
+        
+        const sc = SCENARIOS[currentFormulaType];
+        const targetCell = document.getElementById(`t-${sc.resultCell}`);
+        targetCell.textContent = "";
+        targetCell.dataset.raw = "";
+        document.getElementById('t-ft').innerHTML = '';
+        hideAnts();
+        hlAll(true);
+
+        const currentData = getCurrentData();
+
+        try {
+            await sc.animSteps(currentData);
+            
+            if(!isAnimating) throw new Error("Aborted");
+
+            // SIMULASI ENTER: Garis putus-putus bekas blok langsung hilang saat selesai ngetik
+            hideAnts(); 
+
+            // Move mouse away & Calc
+            sbarL.textContent = 'Menghitung Hasil...';
+            await moveMou(`t-A6`, 0, 0); 
+            document.getElementById('mou').style.opacity = '0';
+            await sleep(400);
+
+            const result = sc.eval(currentData);
+            
+            const finalFormulaHTML = targetCell.dataset.raw
+                .replace(/(=?(?:INDEX|MATCH)\()/gi, '<strong class=>$1</strong>')
+                .replace(/(".*?")/g, '<span class="s-text">$1</span>');
+            document.getElementById('t-ft').innerHTML = finalFormulaHTML;
+            
+            targetCell.innerHTML = result;
+            targetCell.className = 'c flash-green r';
+
+            hl('',''); // clear
+            sbarL.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><polyline points="20 6 9 17 4 12"></polyline></svg> Selesai';
+            document.getElementById('sbar-right').innerHTML = `Hasil ditemukan: ${result}`;
+
+        } catch (e) {
+            console.log("Animation stop:", e);
+        } finally {
+            isAnimating = false;
+            const btn = document.getElementById('runBtn');
+            btn.disabled = false;
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Simulasikan Ulang';
+            document.getElementById('resetBtn').disabled = false;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.disabled = false);
+        }
+    }
+
+    function resetSimulation() {
+        isAnimating = false;
+        
+        document.getElementById('cur').style.opacity = '0';
+        document.getElementById('mou').style.opacity = '0';
+        hideAnts();
+        hlAll(true);
+        
+        const sc = SCENARIOS[currentFormulaType];
+        const cell = document.getElementById(`t-${sc.resultCell}`);
+        if(cell) {
+            cell.innerHTML = '';
+            cell.dataset.raw = '';
+            cell.className = 'c';
+        }
+        
+        document.getElementById('sbar-left').innerHTML = 'Siap';
+        document.getElementById('sbar-right').innerHTML = '';
+        document.getElementById('t-ft').innerHTML = '';
+        
+        const btn = document.getElementById('runBtn');
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Jalankan Animasi';
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.disabled = false);
+    }
+
+    // Initialize
+    window.onload = () => {
+        generateTables();
+        setFormulaType('MATCH', document.querySelector('.tab-btn.active'));
+    };
+</script>
+
+</body>
+</html>
